@@ -1,0 +1,19 @@
+# 11.6 Test Plan (`docs/test_plan.md`)
+A table of test cases covering valid input, invalid input, boundary values, a missing data file, a damaged data file, and running without the optional display packages (`rich` and `pyfiglet`). Fill in **Actual result** and **Pass?** after executing each test.
+| ID | Feature | Test input | Expected result | Actual result | Pass? |
+|---|---|---|---|---|---|
+| T01 | First-run setup | Start program with no `data/staff_accounts.csv`, enter username `admin` and matching 8-char password `Password1` | Account `admin` is created, saved to `staff_accounts.csv` | As expected | Yes |
+| T02 | First-run setup (invalid) | At new password prompt, enter `short` (5 characters) | Message `"Use at least 8 characters."` and the password prompt repeats | As expected | Yes |
+| T03 | Staff login (invalid) | In Staff login, enter wrong password 3 times for `admin` | Message `"Invalid username or password."` each time, then `"Too many failed attempts."` and returns to main menu | As expected | Yes |
+| T04 | Add equipment (valid) | Tag `MOU-001`, Name `Mouse`, Category `1` (`PERIPHERAL`), Condition `90` | Equipment `MOU-001` added with status `AVAILABLE`, saved to `records.csv`, and logged as `ADD` | As expected  | Yes |
+| T05 | Add equipment (invalid format) | Tag typed as `M-1` | Message `"Use 2-4 letters, a hypen and 3 digits, like the example given earlier. You must follow the pattern"` and prompt repeats | As expected | Yes |
+| T06 | Add equipment (boundary) | Tag `KEY-001`, Name `Keyboard`, Category `1`, Condition `50` (and another with `49`) | `50` sets status to `MAINTENANCE` (`> 50` is `AVAILABLE` in `add_equipment`); `49` sets status to `MAINTENANCE` | As expected | Yes |
+| T07 | Borrow equipment (lab closed) | Choose `1` (Borrow) while lab is `CLOSED` | Message `"The laboratory is currently closed. Plase see the staff."` and returns to main menu | As expected | Yes |
+| T08 | Borrow equipment (valid) | Open lab, choose `1` (Borrow), type `Mouse`, group `3` (`STUDENT`), name `Juan Dela Cruz`, ID `2611648` | Generates `LAB-XXXXXX` UID, marks `MOU-001` as `BORROWED`, prints receipt panel, and saves to `borrowings.csv` | As expected | Yes |
+| T09 | Borrow equipment (duplicate loan) | Same ID `2024-0001` tries to borrow `Mouse` again while first loan is open | Message `"You are already borrowing Mouse (UID ...). Return the item your borrowed first."` and refuses loan | As expected  | Yes |
+| T10 | Borrow equipment (missing item) | Type unknown item `RTX 3090` 3 times | Recorded in `missing_requests.csv` (`MISSING_ITEM`), message `"Too many unknown names..."` and returns to menu | As expected | Yes |
+| T11 | Return equipment (boundary condition) | Return valid UID with matching equipment and condition `0%` (or `49%`) | Loan marked `RETURNED`, equipment condition set to `0` (`49`), status set to `MAINTENANCE` with inspection notice | As expected | Yes |
+| T12 | Return equipment (3 bad conditions) | Return valid UID with matching equipment, enter `abc` 3 times for condition | Loan and equipment marked `PENDING_EVALUATION`, logged as `RETURN_PENDING` | As expected | Yes |
+| T13 | Start-up (missing data file) | Delete `data/records.csv` and start the program | Yellow note `"No File 'records.csv' found. Starting empty."` shown before menu; program starts with empty inventory | As expected | Yes |
+| T14 | Start-up (damaged data file) | Corrupt `data/records.csv` header (e.g. rename `asset_tag` to `bad_col`) and start the program | File backed up as `records.csv.<timestamp>.bak`, red damaged-file note shown, program starts with empty inventory | As expected | Yes |
+| T15 | Display fallback (no Rich / Pyfiglet) | Run program in an environment without `rich` and `pyfiglet` installed | Program runs without crashing, using plain `print()`, `===TITLE===` banners, and dashed-line panels | As expected | Yes |
